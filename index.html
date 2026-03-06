@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friday — Traction Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #030507;
+    --surface: #0a0d12;
+    --surface2: #10151c;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.13);
+    --blue: #3b82f6;
+    --blue-glow: rgba(59,130,246,0.15);
+    --blue-dim: rgba(59,130,246,0.08);
+    --green: #10b981;
+    --green-glow: rgba(16,185,129,0.12);
+    --amber: #f59e0b;
+    --text: #f1f5f9;
+    --text-muted: #64748b;
+    --text-mid: #94a3b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  nav {
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .nav-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--green-glow);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .pulse {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--blue-dim);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--blue);
+    letter-spacing: 0.5px;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 900;
+    letter-spacing: -3px;
+    line-height: 0.95;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #f1f5f9 30%, #64748b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text-mid);
+    max-width: 520px;
+    margin: 0 auto 16px;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .hero-sub2 {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .live-ticker {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    margin: 40px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .ticker-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .ticker-items {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .ticker-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ticker-val {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+  }
+
+  .ticker-key {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  section {
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .section-sub {
+    font-size: 15px;
+    color: var(--text-mid);
+    margin-bottom: 40px;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .metric-card:hover { border-color: var(--border-bright); }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    opacity: 0.4;
+  }
+
+  .metric-card.green::before { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+  .metric-card.amber::before { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+
+  .metric-icon { font-size: 20px; margin-bottom: 12px; }
+
+  .metric-value {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .metric-value.blue { color: var(--blue); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.amber { color: var(--amber); }
+
+  .metric-label { font-size: 12px; color: var(--text-muted); font-weight: 500; line-height: 1.4; }
+  .metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+  .deployments-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .deploy-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: all 0.2s;
+  }
+
+  .deploy-card:hover {
+    border-color: var(--border-bright);
+    background: var(--surface2);
+    transform: translateY(-2px);
+  }
+
+  .deploy-card:hover .deploy-arrow { opacity: 1; transform: translate(2px, -2px); }
+
+  .deploy-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .deploy-emoji { font-size: 22px; }
+  .deploy-arrow { font-size: 14px; color: var(--text-muted); opacity: 0; transition: all 0.2s; }
+  .deploy-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.2px; }
+  .deploy-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
+  .deploy-url { font-size: 10px; color: var(--blue); font-family: 'JetBrains Mono', monospace; opacity: 0.7; }
+
+  .deploy-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--blue-dim);
+    border: 1px solid rgba(59,130,246,0.15);
+    border-radius: 4px;
+    font-size: 10px;
+    color: var(--blue);
+    font-weight: 500;
+    margin-top: 8px;
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .arch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+
+  .arch-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  .arch-layer {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .arch-layer:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .arch-num {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 6px;
+    background: var(--blue-dim);
+    border: 1px solid rgba(59,130,246,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .arch-info h4 { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .arch-info p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  .integrations-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+
+  .integration-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .integration-pill:hover { border-color: var(--border-bright); background: var(--surface2); }
+  .int-icon { font-size: 22px; }
+  .int-name { font-size: 11px; font-weight: 600; color: var(--text-mid); }
+
+  .groups-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .gt-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 12px 24px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .gt-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+
+  .gt-row:last-child { border-bottom: none; }
+  .gt-row:hover { background: var(--surface2); }
+  .gt-name { font-size: 13px; font-weight: 600; }
+  .gt-val { font-size: 13px; color: var(--text-mid); }
+
+  .status-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot.green { background: var(--green); }
+  .dot.blue { background: var(--blue); }
+
+  .vision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .vision-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+
+  .vision-num {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .vision-label { font-size: 15px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .vision-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  .timeline { position: relative; padding-left: 32px; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 6px; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .tl-item { position: relative; margin-bottom: 28px; }
+
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -29px; top: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px rgba(59,130,246,0.4);
+  }
+
+  .tl-date { font-size: 11px; font-weight: 600; color: var(--blue); font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; letter-spacing: 0.5px; }
+  .tl-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.2px; }
+  .tl-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 0; }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-text { font-size: 13px; color: var(--text-muted); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-link { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+  .footer-link:hover { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .deployments-grid { grid-template-columns: repeat(2, 1fr); }
+    .arch-grid { grid-template-columns: 1fr; }
+    .integrations-grid { grid-template-columns: repeat(3, 1fr); }
+    .vision-grid { grid-template-columns: 1fr; }
+    .gt-header, .gt-row { grid-template-columns: 2fr 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .deployments-grid { grid-template-columns: 1fr; }
+    .live-ticker { flex-direction: column; gap: 16px; }
+    .ticker-items { gap: 20px; }
+    .gt-header, .gt-row { grid-template-columns: 2fr 1fr; }
+    .gt-row > :nth-child(3), .gt-header > :nth-child(3),
+    .gt-row > :nth-child(4), .gt-header > :nth-child(4) { display: none; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-icon">&#9889;</div>
+      Friday
+    </div>
+    <div class="nav-badge">
+      <div class="pulse"></div>
+      Live · March 2026
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-eyebrow">
+      Investor Traction Overview
+    </div>
+    <h1>The AI Chief of Staff<br><span>for every founder.</span></h1>
+    <p class="hero-sub">Friday lives in WhatsApp. It handles email, calendar, invoicing, research, reminders, deployments — everything an operator needs, from a single message.</p>
+    <p class="hero-sub2">Built by Metastart &middot; Powered by Claude &middot; Deployed globally</p>
+  </div>
+
+  <div class="live-ticker">
+    <div class="ticker-label">
+      <div class="pulse"></div>
+      Live right now
+    </div>
+    <div class="ticker-items">
+      <div class="ticker-item">
+        <span class="ticker-val">14</span>
+        <span class="ticker-key">Active windows</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-val">11</span>
+        <span class="ticker-key">WhatsApp groups</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-val">&lt;3s</span>
+        <span class="ticker-key">Avg response</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-val">24/7</span>
+        <span class="ticker-key">Always on</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-val">6+</span>
+        <span class="ticker-key">Countries</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- METRICS -->
+<section>
+  <div class="container">
+    <div class="section-label">Traction</div>
+    <h2 class="section-title">Numbers that matter</h2>
+    <p class="section-sub">All organic. No ads. Deployed across WhatsApp groups spanning UAE, UK, India, Hong Kong, US, and Sri Lanka.</p>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon">&#128640;</div>
+        <div class="metric-value blue">10+</div>
+        <div class="metric-label">Live deployments built and shipped from scratch</div>
+        <div class="metric-sub">All in production</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-icon">&#128172;</div>
+        <div class="metric-value green">11</div>
+        <div class="metric-label">WhatsApp groups actively served</div>
+        <div class="metric-sub">Hedge funds to families</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-icon">&#128101;</div>
+        <div class="metric-value amber">15+</div>
+        <div class="metric-label">Active users across DMs and groups</div>
+        <div class="metric-sub">Founders, operators, families</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">&#128268;</div>
+        <div class="metric-value blue">15+</div>
+        <div class="metric-label">Live integrations connected and running</div>
+        <div class="metric-sub">Full business stack covered</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-icon">&#127757;</div>
+        <div class="metric-value green">6+</div>
+        <div class="metric-label">Countries with active users</div>
+        <div class="metric-sub">UAE &middot; UK &middot; India &middot; HK &middot; US &middot; LK</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">&#9201;</div>
+        <div class="metric-value blue">&lt;3s</div>
+        <div class="metric-label">Average response time on WhatsApp</div>
+        <div class="metric-sub">Faster than any human EA</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-icon">&#9889;</div>
+        <div class="metric-value amber">100%</div>
+        <div class="metric-label">Actions executed autonomously — no human needed</div>
+        <div class="metric-sub">Emails, tasks, deploys, invoices</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-icon">&#129504;</div>
+        <div class="metric-value green">&#8734;</div>
+        <div class="metric-label">Persistent memory — gets smarter every session</div>
+        <div class="metric-sub">Knowledge graph growing daily</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPLOYMENTS -->
+<section>
+  <div class="container">
+    <div class="section-label">Ships</div>
+    <h2 class="section-title">Built &amp; deployed by Friday</h2>
+    <p class="section-sub">Every one of these was conceived, designed, coded, and deployed by Friday — autonomously, from a WhatsApp message.</p>
+
+    <div class="deployments-grid">
+      <a href="https://czar-terminal.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#128202;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">CZAR Terminal</div>
+        <div class="deploy-desc">Bloomberg-style live crypto and macro intelligence terminal. Real-time feeds, market maps, fear/greed index, custom signals for a top hedge fund operator.</div>
+        <div class="deploy-url">czar-terminal.vercel.app</div>
+        <span class="deploy-tag">Hedge Fund</span>
+      </a>
+
+      <a href="https://iran-monitor-seven.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#127757;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">Iran War Monitor</div>
+        <div class="deploy-desc">Live OSINT geopolitical dashboard tracking the Iran conflict. Strike maps, air defence analytics, aviation status, nation status boards.</div>
+        <div class="deploy-url">iran-monitor-seven.vercel.app</div>
+        <span class="deploy-tag">Intelligence</span>
+      </a>
+
+      <a href="https://shah-metals.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#129351;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">Shah Metals Terminal</div>
+        <div class="deploy-desc">Live precious metals dashboard. Gold, Silver, Platinum, Palladium — buy/sell signals, sparklines, G/S ratio, auto-refreshing every 15 seconds.</div>
+        <div class="deploy-url">shah-metals.vercel.app</div>
+        <span class="deploy-tag">Family Office</span>
+      </a>
+
+      <a href="https://shah-ramadan.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#127769;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">Shah Ramadan Dashboard</div>
+        <div class="deploy-desc">Full family Ramadan tracker with prayers, fasting logs, Quran pages, games, leaderboards, London prayer times, and a kids mode.</div>
+        <div class="deploy-url">shah-ramadan.vercel.app</div>
+        <span class="deploy-tag">Family</span>
+      </a>
+
+      <a href="https://apex-mvp-seven.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#128179;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">APEX MVP</div>
+        <div class="deploy-desc">Global financial super-app MVP. Credit card intelligence, loyalty points optimiser, P2P miles marketplace — designed for UAE/India launch.</div>
+        <div class="deploy-url">apex-mvp-seven.vercel.app</div>
+        <span class="deploy-tag">FinTech</span>
+      </a>
+
+      <a href="https://friday-pitch.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#9889;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">Friday Pitch Page</div>
+        <div class="deploy-desc">Waitlist landing page for Friday. Full product pitch, capabilities overview, and Notion-integrated signup form with live waitlist logging.</div>
+        <div class="deploy-url">friday-pitch.vercel.app</div>
+        <span class="deploy-tag">Product</span>
+      </a>
+
+      <a href="https://facet-landing.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#128142;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">Facet — Gems Platform</div>
+        <div class="deploy-desc">White-label gem industry SaaS. Sapphire-core design language, futuristic minimal UI, deployed for an international dealer network.</div>
+        <div class="deploy-url">facet-landing.vercel.app</div>
+        <span class="deploy-tag">Enterprise</span>
+      </a>
+
+      <a href="https://ruwanpurax-landing.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#128302;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">RuwanpuraX</div>
+        <div class="deploy-desc">Luxury gem trading platform for Ruwanpura Gems. Inventory management, global client portal, invoice templates, WhatsApp-integrated.</div>
+        <div class="deploy-url">ruwanpurax-landing.vercel.app</div>
+        <span class="deploy-tag">Client</span>
+      </a>
+
+      <a href="https://facet-brand.vercel.app" target="_blank" class="deploy-card">
+        <div class="deploy-top">
+          <div class="deploy-emoji">&#127912;</div>
+          <div class="deploy-arrow">&#8599;</div>
+        </div>
+        <div class="deploy-name">Facet Brand Kit</div>
+        <div class="deploy-desc">Full investor-grade interactive brand guide. Typography system, colour palette, component library, motion principles — live in the browser.</div>
+        <div class="deploy-url">facet-brand.vercel.app</div>
+        <span class="deploy-tag">Design</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- GROUPS -->
+<section>
+  <div class="container">
+    <div class="section-label">Network</div>
+    <h2 class="section-title">Active across 11 groups</h2>
+    <p class="section-sub">From hedge fund operators to family groups — Friday serves a diverse operator network spanning 6 countries today.</p>
+
+    <div class="groups-table">
+      <div class="gt-header">
+        <div>Group / Context</div>
+        <div>Vertical</div>
+        <div>Location</div>
+        <div>Status</div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Czar · CZAR Terminal</div>
+        <div class="gt-val">Hedge Fund</div>
+        <div class="gt-val">Global</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Shah Family Group</div>
+        <div class="gt-val">Family Office</div>
+        <div class="gt-val">London, UK</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Metastart Founders</div>
+        <div class="gt-val">Internal Ops</div>
+        <div class="gt-val">UAE / India</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Ruwanpura Gems</div>
+        <div class="gt-val">Trading</div>
+        <div class="gt-val">Sri Lanka</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">CollectChain</div>
+        <div class="gt-val">RWA Startup</div>
+        <div class="gt-val">UAE</div>
+        <div><span class="status-dot"><span class="dot blue"></span> Building</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Iran Monitor Group</div>
+        <div class="gt-val">Intelligence</div>
+        <div class="gt-val">Global</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">APEX · Shaf</div>
+        <div class="gt-val">FinTech</div>
+        <div class="gt-val">UK / UAE</div>
+        <div><span class="status-dot"><span class="dot blue"></span> Building</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Fitness App Group</div>
+        <div class="gt-val">Consumer Health</div>
+        <div class="gt-val">UAE</div>
+        <div><span class="status-dot"><span class="dot blue"></span> Building</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Facet Gems Network</div>
+        <div class="gt-val">Enterprise SaaS</div>
+        <div class="gt-val">HK / Global</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">wearecareer · Kamal</div>
+        <div class="gt-val">Coaching Agency</div>
+        <div class="gt-val">UAE</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+      <div class="gt-row">
+        <div class="gt-name">Vivek's Family</div>
+        <div class="gt-val">Personal</div>
+        <div class="gt-val">India</div>
+        <div><span class="status-dot"><span class="dot green"></span> Active</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section>
+  <div class="container">
+    <div class="section-label">Technical</div>
+    <h2 class="section-title">Architecture</h2>
+    <p class="section-sub">Production-grade infrastructure. Every layer designed for scale, reliability, and extensibility.</p>
+
+    <div class="arch-grid">
+      <div class="arch-card">
+        <div class="arch-title">Core Stack</div>
+        <div class="arch-layer">
+          <div class="arch-num">01</div>
+          <div class="arch-info">
+            <h4>Intelligence — Claude (Anthropic)</h4>
+            <p>State-of-the-art reasoning, multi-step planning, autonomous tool use. Handles ambiguity like a senior operator.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">02</div>
+          <div class="arch-info">
+            <h4>WhatsApp Bridge — Baileys</h4>
+            <p>Full WhatsApp protocol. DMs, groups, media, voice — all channels simultaneously, zero latency.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">03</div>
+          <div class="arch-info">
+            <h4>Memory — Persistent + Bitemporal KG</h4>
+            <p>Markdown memory files + SQLite knowledge graph. Remembers every person, project, preference. Tracks how facts change over time.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">04</div>
+          <div class="arch-info">
+            <h4>Execution — Claude Agent SDK</h4>
+            <p>Autonomous tool calling: deploys sites, sends emails, raises invoices, creates tasks — no human in the loop.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">05</div>
+          <div class="arch-info">
+            <h4>Infrastructure — 24/7 Server + AWS S3</h4>
+            <p>Always-on server with background jobs. Media on S3. Reminders loop every 60s. Multi-channel simultaneous contexts.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-title">Integration Stack</div>
+        <div class="arch-layer">
+          <div class="arch-num">01</div>
+          <div class="arch-info">
+            <h4>Google Workspace (Full Suite)</h4>
+            <p>Gmail, Calendar, Drive, Sheets, Docs, Slides, Contacts, Tasks, Forms — all bidirectional and autonomous.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">02</div>
+          <div class="arch-info">
+            <h4>Notion (Project + Knowledge Management)</h4>
+            <p>Full database CRUD. Project tracker, task manager, founders kanban, waitlists — all live.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">03</div>
+          <div class="arch-info">
+            <h4>Zoho Books (Finance + Invoicing)</h4>
+            <p>Raise invoices, track payments, pull P&amp;L — complete finance stack controllable from a single WhatsApp message.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">04</div>
+          <div class="arch-info">
+            <h4>GitHub + Vercel (Dev + Deployment)</h4>
+            <p>Create repos, write code, deploy to production — Friday ships full products autonomously, end to end.</p>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-num">05</div>
+          <div class="arch-info">
+            <h4>Fireflies (Meeting Intelligence)</h4>
+            <p>Auto-transcribe meetings, extract action items, create tasks — zero manual notes, ever again.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<section>
+  <div class="container">
+    <div class="section-label">Integrations</div>
+    <h2 class="section-title">Your entire business stack</h2>
+    <p class="section-sub">15+ live integrations covering every tool a modern operator needs. More added on demand.</p>
+
+    <div class="integrations-grid">
+      <div class="integration-pill"><div class="int-icon">&#128241;</div><div class="int-name">WhatsApp</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128140;</div><div class="int-name">Gmail</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128197;</div><div class="int-name">Calendar</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128193;</div><div class="int-name">Google Drive</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128202;</div><div class="int-name">Google Sheets</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128221;</div><div class="int-name">Notion</div></div>
+      <div class="integration-pill"><div class="int-icon">&#129534;</div><div class="int-name">Zoho Books</div></div>
+      <div class="integration-pill"><div class="int-icon">&#127908;</div><div class="int-name">Fireflies</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128025;</div><div class="int-name">GitHub</div></div>
+      <div class="integration-pill"><div class="int-icon">&#9651;</div><div class="int-name">Vercel</div></div>
+      <div class="integration-pill"><div class="int-icon">&#9729;</div><div class="int-name">AWS S3</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128244;</div><div class="int-name">DoorDash</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128269;</div><div class="int-name">Web Search</div></div>
+      <div class="integration-pill"><div class="int-icon">&#128024;</div><div class="int-name">MongoDB</div></div>
+      <div class="integration-pill"><div class="int-icon">&#129504;</div><div class="int-name">Claude AI</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section>
+  <div class="container">
+    <div class="section-label">Timeline</div>
+    <h2 class="section-title">How we got here</h2>
+    <p class="section-sub">From zero to a live multi-group AI operator — built in weeks, not months.</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">FEB 2026</div>
+        <div class="tl-title">Friday goes live on WhatsApp</div>
+        <div class="tl-desc">First deployment into WhatsApp DMs and groups. Core stack live: Claude + Baileys + persistent memory system. Founders start using it as a daily operator tool.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">FEB 27 — MAR 2026</div>
+        <div class="tl-title">First external deployments shipped</div>
+        <div class="tl-desc">Iran War Monitor launched — live geopolitical OSINT dashboard. CZAR Terminal for a top global hedge fund operator. Both built autonomously by Friday from WhatsApp messages. Zero developer involvement.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">MAR 5, 2026</div>
+        <div class="tl-title">Family office and enterprise rollout begins</div>
+        <div class="tl-desc">Shah Metals Terminal for a London family office. RuwanpuraX for Sri Lankan gem traders. APEX financial super-app MVP. O'HERA luxury fashion vault. Friday handles invoicing, inventory, and client comms across multiple businesses.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">MAR 6, 2026</div>
+        <div class="tl-title">Network effect kicks in</div>
+        <div class="tl-desc">Shah Ramadan Dashboard live. wearecareer CEO demo. CollectChain RWA marketplace brand kit. Facet gem industry white-label platform. 11 active groups. 6 countries. First investor interest received from Dubai.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">NEXT</div>
+        <div class="tl-title">$1M seed round &middot; Product launch &middot; Scale</div>
+        <div class="tl-desc">Raise seed to productise Friday for paying customers. Launch paid tiers. Expand integrations. Build Empire 2.0 — a multi-agent swarm architecture with prediction capability. The most sophisticated AI operating system ever deployed commercially.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<section>
+  <div class="container">
+    <div class="section-label">The Opportunity</div>
+    <h2 class="section-title">Why this is inevitable</h2>
+    <p class="section-sub">Every business owner spends 4-6 hours a day on tasks an AI should handle. Friday is the first product that actually delivers — in the app they already live in.</p>
+
+    <div class="vision-grid">
+      <div class="vision-card">
+        <div class="vision-num">500M</div>
+        <div class="vision-label">WhatsApp business users globally</div>
+        <div class="vision-desc">Friday deploys into the world's most-used business communication tool. Zero behavioural change required. No new app to download. Just text.</div>
+      </div>
+      <div class="vision-card">
+        <div class="vision-num">$60B</div>
+        <div class="vision-label">Executive assistant market</div>
+        <div class="vision-desc">Friday replaces and exceeds the EA for a fraction of the cost. Available 24/7, infinitely scalable, learns and gets sharper over time.</div>
+      </div>
+      <div class="vision-card">
+        <div class="vision-num">1B+</div>
+        <div class="vision-label">Potential one-person companies</div>
+        <div class="vision-desc">The next decade belongs to solo operators and micro-teams. Friday is the infrastructure that makes a one-person company feel like a 10-person team.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-text">Built by <strong>Metastart</strong> &middot; Powered by Claude &middot; March 2026</div>
+      <div class="footer-links">
+        <a href="https://friday-pitch.vercel.app" target="_blank" class="footer-link">Get Early Access &rarr;</a>
+        <a href="https://czar-terminal.vercel.app" target="_blank" class="footer-link">CZAR Terminal</a>
+        <a href="https://shah-metals.vercel.app" target="_blank" class="footer-link">Shah Metals</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
